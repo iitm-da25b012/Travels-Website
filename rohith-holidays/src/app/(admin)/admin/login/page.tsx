@@ -36,7 +36,7 @@ export default function LoginPage() {
       toast({ title: "Login failed", message: error.message, type: "error" });
     } else {
       toast({ title: "Welcome back!", message: "Redirecting to dashboard...", type: "success" });
-      router.push("/admin/dashboard");
+      window.location.href = '/admin/dashboard';
       router.refresh();
     }
   };
