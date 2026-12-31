@@ -7,14 +7,12 @@ import { loginSchema, type LoginFormData } from "@/lib/validations";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { createClient } from "@/lib/supabase/client";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { Eye, EyeOff } from "lucide-react";
 import { toast } from "@/components/ui/Toast";
 
 export default function LoginPage() {
-  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
 
   const {
@@ -36,8 +34,7 @@ export default function LoginPage() {
       toast({ title: "Login failed", message: error.message, type: "error" });
     } else {
       toast({ title: "Welcome back!", message: "Redirecting to dashboard...", type: "success" });
-      window.location.href = '/admin/dashboard';
-      router.refresh();
+      window.location.href = "/admin/dashboard";
     }
   };
 

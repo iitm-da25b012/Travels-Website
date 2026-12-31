@@ -14,7 +14,7 @@ export async function PATCH(
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
 
-    if (authError || !user || !adminEmail || user.email?.toLowerCase() !== adminEmail) {
+    if (authError || !user || !adminEmail || user.email?.trim().toLowerCase() !== adminEmail) {
       return NextResponse.json({ error: "You are not authorized to update bookings." }, { status: 403 });
     }
 
