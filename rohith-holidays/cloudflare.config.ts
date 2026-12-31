@@ -2,7 +2,7 @@ import { bindings, defineConfig, defineWorker } from "cf/config";
 
 export default defineConfig({
   worker: defineWorker({
-    name: "rohith-holidays",
+    name: "travels-website",
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-12-13",
     compatibilityFlags: ["nodejs_compat", "nodejs_compat_populate_process_env"],
