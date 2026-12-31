@@ -9,14 +9,17 @@ import { Trash2, Image as ImageIcon, Film } from "lucide-react";
 import { toast } from "@/components/ui/Toast";
 import { PhotoUploader } from "@/components/admin/PhotoUploader";
 import { VideoLinkManager } from "@/components/admin/VideoLinkManager";
+import { GalleryAlbumManager } from "@/components/admin/GalleryAlbumManager";
 import { STORAGE_BUCKETS } from "@/lib/constants";
 
 export default function AdminGalleryPage() {
-  const { items, trips, loading, refetch } = useGallery();
+  const { items, trips, albums, loading, refetch, error } = useGallery();
   const [selectedTrip, setSelectedTrip] = useState("all");
   const [mediaTripId, setMediaTripId] = useState("");
 
-  const filteredItems = selectedTrip === "all" ? items : items.filter((i) => i.trip_slug === selectedTrip);
+  const tripItems = items.filter((item) => !item.album_id);
+  const filteredItems = selectedTrip === "all" ? tripItems : tripItems.filter((i) => i.trip_slug === selectedTrip);
+  const existingTrips = trips.filter((trip) => !trip.slug.startsWith("album-") || !albums.some((album) => album.id === trip.id));
 
   const deleteItem = async (id: string, type: "photo" | "video", url: string) => {
     if (!confirm("Delete this item? This cannot be undone.")) return;
@@ -63,10 +66,12 @@ export default function AdminGalleryPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="font-heading font-bold text-display-sm text-neutral-900">Gallery</h1>
-          <p className="text-body text-neutral-500 mt-1">Manage photos and videos from completed trips</p>
+          <p className="text-body text-neutral-500 mt-1">Manage gallery groups and trip media</p>
         </div>
       </div>
 
+      {error && <p role="alert" className="text-red-600">{error}</p>}
+      <GalleryAlbumManager albums={albums} tripTitles={existingTrips.map((trip) => trip.title)} onChange={refetch} />
       <section className="bg-white rounded-2xl shadow-card p-4 sm:p-6 space-y-6" aria-labelledby="add-gallery-media-heading">
         <div>
           <h2 id="add-gallery-media-heading" className="font-heading font-semibold text-heading-md text-neutral-900">Add Gallery Media</h2>
@@ -81,7 +86,7 @@ export default function AdminGalleryPage() {
             className="w-full rounded-xl border border-neutral-200 bg-white px-4 py-3 text-body focus:outline-none focus:ring-2 focus:ring-primary-500"
           >
             <option value="">Select a completed trip</option>
-            {trips.map((trip) => <option key={trip.id} value={trip.id}>{trip.title}</option>)}
+            {existingTrips.map((trip) => <option key={trip.id} value={trip.id}>{trip.title}</option>)}
           </select>
         </div>
         {mediaTripId ? (
@@ -103,7 +108,7 @@ export default function AdminGalleryPage() {
               className="w-full pl-10 pr-4 py-3 border border-neutral-200 rounded-xl text-body focus:outline-none focus:ring-2 focus:ring-primary-500 appearance-none bg-[url('data:image/svg+xml;charset=utf-8,<svg xmlns=%22http://www.w3.org/2000/svg%22 fill=%22none%22 viewBox=%220 0 20 20%22><path stroke=%22%236b7280%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 stroke-width=%221.5%22 d=%22M6 8l4 4 4-4%22/>></svg>')] bg-[right_0.75rem_center] bg-no-repeat"
             >
               <option value="all">All Trips</option>
-              {trips.map((t) => <option key={t.id} value={t.slug}>{t.title}</option>)}
+              {existingTrips.map((t) => <option key={t.id} value={t.slug}>{t.title}</option>)}
             </select>
           </div>
         </div>

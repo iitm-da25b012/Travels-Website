@@ -15,7 +15,7 @@ interface GalleryItem {
   type: "photo" | "video";
   url: string;
   alt: string | null;
-  video_platform?: "youtube" | "instagram";
+  video_platform?: "youtube" | "instagram" | "file";
   video_title?: string | null;
   created_at: string;
 }
@@ -38,7 +38,7 @@ export function GalleryGrid({ items, onOpenLightbox, loading = false }: GalleryG
           <ImageIcon className="w-8 h-8 text-neutral-400" aria-hidden="true" />
         </div>
         <h3 className="font-heading font-semibold text-heading-md text-neutral-900 mb-2">No photos or videos yet</h3>
-        <p className="text-body text-neutral-500">Completed trips will appear here automatically.</p>
+        <p className="text-body text-neutral-500">Gallery media will appear here when added.</p>
       </div>
     );
   }
@@ -56,7 +56,7 @@ export function GalleryGrid({ items, onOpenLightbox, loading = false }: GalleryG
           whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: true, margin: "-50px" }}
           transition={{ delay: index * 0.03, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-          className="group relative rounded-2xl overflow-hidden bg-neutral-100"
+          className={cn("group relative rounded-2xl overflow-hidden bg-neutral-100", item.type === "photo" && "aspect-[4/3]")}
           role="listitem"
         >
           {item.type === "photo" ? (
@@ -77,24 +77,26 @@ export function GalleryGrid({ items, onOpenLightbox, loading = false }: GalleryG
                 />
               </button>
 
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
                 <div className="w-full text-white">
                   <p className="font-medium text-body-sm truncate">{item.trip_title}</p>
                   {item.alt && <p className="text-body-sm opacity-80 truncate">{item.alt}</p>}
                 </div>
               </div>
 
-              <div className="absolute top-3 left-3 flex gap-1.5">
+              <div className="pointer-events-none absolute top-3 left-3 flex gap-1.5">
                 <span className="px-2 py-1 text-caption font-medium text-white bg-black/60 backdrop-blur-sm rounded-full">
                   {item.trip_title}
                 </span>
               </div>
             </>
+          ) : item.video_platform === "file" ? (
+            <video src={item.url} controls preload="metadata" className="aspect-video w-full" />
           ) : (
             <VideoEmbed url={item.url} platform={item.video_platform!} title={item.video_title} />
           )}
 
-          <div className="absolute bottom-3 right-3 flex gap-1.5">
+          <div className="pointer-events-none absolute bottom-3 right-3 flex gap-1.5">
             {item.type === "photo" && (
               <button
                 onClick={(e) => { e.stopPropagation(); onOpenLightbox(items, index); }}

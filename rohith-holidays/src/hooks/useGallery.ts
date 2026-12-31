@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { Trip, TripPhoto, TripVideo } from "@/types/trip";
+import { loadGalleryAlbums, type GalleryAlbum } from "@/lib/galleryAlbums";
 
 interface GalleryItem {
   id: string;
@@ -12,8 +13,9 @@ interface GalleryItem {
   type: "photo" | "video";
   url: string;
   alt: string | null;
-  video_platform?: "youtube" | "instagram";
+  video_platform?: "youtube" | "instagram" | "file";
   video_title?: string | null;
+  album_id?: string;
   created_at: string;
 }
 
@@ -28,16 +30,17 @@ interface TripVideoWithTrip extends TripVideo {
 export function useGallery() {
   const [items, setItems] = useState<GalleryItem[]>([]);
   const [trips, setTrips] = useState<Pick<Trip, "id" | "title" | "slug">[]>([]);
+  const [albums, setAlbums] = useState<GalleryAlbum[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedTrip, setSelectedTrip] = useState<string>("all");
 
   const fetchGallery = useCallback(async () => {
     try {
-      setLoading(true);
+      setError(null);
       const supabase = createClient();
 
-      const [photosRes, videosRes, tripsRes] = await Promise.all([
+      const [photosRes, videosRes, tripsRes, galleryAlbums] = await Promise.all([
         supabase
           .from("trip_photos")
           .select("*, trips!inner(id, title, slug)")
@@ -53,11 +56,16 @@ export function useGallery() {
           .select("id, title, slug")
           .eq("status", "completed")
           .order("title"),
+        loadGalleryAlbums().catch((err: unknown) => {
+          setError(err instanceof Error ? err.message : "Failed to fetch gallery groups");
+          return [];
+        }),
       ]);
 
       if (photosRes.error) throw photosRes.error;
       if (videosRes.error) throw videosRes.error;
       if (tripsRes.error) throw tripsRes.error;
+      setAlbums(galleryAlbums);
 
       const photoItems: GalleryItem[] = (photosRes.data as TripPhotoWithTrip[] || []).map((p) => ({
         id: p.id,
@@ -83,7 +91,22 @@ export function useGallery() {
         created_at: v.created_at,
       }));
 
-      const allItems = [...photoItems, ...videoItems].sort(
+      const albumItems: GalleryItem[] = galleryAlbums.flatMap((album) =>
+        album.media.map((media) => ({
+          id: media.id,
+          album_id: album.id,
+          trip_id: album.id,
+          trip_title: album.title,
+          trip_slug: `album-${album.id}`,
+          type: media.type,
+          url: media.url,
+          alt: media.alt,
+          video_platform: media.platform,
+          video_title: media.alt,
+          created_at: media.createdAt,
+        }))
+      );
+      const allItems = [...photoItems, ...videoItems, ...albumItems].sort(
         (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
       );
 
@@ -107,7 +130,10 @@ export function useGallery() {
   return {
     items: filteredItems,
     allItems: items,
-    trips,
+    trips: [...trips, ...albums.map((album) => ({
+      id: album.id, title: album.title, slug: `album-${album.id}`,
+    }))],
+    albums,
     loading,
     error,
     selectedTrip,

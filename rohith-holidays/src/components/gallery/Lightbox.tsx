@@ -11,7 +11,7 @@ interface GalleryItem {
   type: "photo" | "video";
   url: string;
   alt: string | null;
-  video_platform?: "youtube" | "instagram";
+  video_platform?: "youtube" | "instagram" | "file";
   video_title?: string | null;
   trip_title: string;
   trip_slug: string;
@@ -114,6 +114,9 @@ export function Lightbox({ isOpen, onClose, items, initialIndex }: LightboxProps
               />
             )}
 
+            {currentItem.type === "video" && currentItem.video_platform === "file" && (
+              <video src={currentItem.url} controls autoPlay className="max-h-[85vh] max-w-[90vw]" />
+            )}
             {currentItem.type === "video" && currentItem.video_platform === "youtube" && (
               <iframe
                 src={`https://www.youtube.com/embed/${new URL(currentItem.url).searchParams.get("v") || currentItem.url.split("/").pop()}?autoplay=1&rel=0`}
