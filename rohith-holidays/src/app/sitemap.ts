@@ -3,7 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { SITE_URL } from "@/lib/seo";
 import type { Database } from "@/types/database";
 
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages: MetadataRoute.Sitemap = ["/", "/about", "/contact", "/trips", "/gallery"]
