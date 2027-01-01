@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { TripDetailClient } from "./TripDetailClient";
 import type { Database } from "@/types/database";
+import { SITE_URL, SITE_NAME } from "@/lib/seo";
 
 type TripRow = Database["public"]["Tables"]["trips"]["Row"];
 type TripPhotoRow = Database["public"]["Tables"]["trip_photos"]["Row"];
@@ -24,7 +25,7 @@ export async function generateMetadata({ params }: TripDetailPageProps): Promise
 
   const { data: trip } = await supabase
     .from("trips")
-    .select("title, description, start_date, end_date, price, cover_photo_id")
+    .select("id, slug, title, description, start_date, end_date, price, cover_photo_id")
     .eq("slug", slug)
     .single<TripRow>();
 
@@ -37,24 +38,31 @@ export async function generateMetadata({ params }: TripDetailPageProps): Promise
     .from("trip_photos")
     .select("id, url, alt, is_cover")
     .eq("trip_id", trip.id)
+    .order("sort_order")
     .returns<TripPhotoRow[]>();
 
   const coverPhoto = photos?.find((p) => p.id === trip.cover_photo_id) || photos?.[0] || null;
+  const canonical = `${SITE_URL}/trips/${encodeURIComponent(trip.slug)}`;
+  const description = trip.description || `Join us for ${trip.title}. Book your adventure today!`;
+  const image = coverPhoto?.url || `${SITE_URL}/logo.webp`;
 
   return {
     title: trip.title,
-    description: trip.description || `Join us for ${trip.title}. Book your adventure today!`,
+    description,
+    alternates: { canonical },
     openGraph: {
       title: trip.title,
-      description: trip.description || `Join us for ${trip.title}. Book your adventure today!`,
+      description,
+      url: canonical,
+      siteName: SITE_NAME,
       type: "article",
-      images: coverPhoto ? [{ url: coverPhoto.url, alt: coverPhoto.alt || trip.title }] : [],
+      images: [{ url: image, alt: coverPhoto?.alt || trip.title }],
     },
     twitter: {
       card: "summary_large_image",
       title: trip.title,
-      description: trip.description || `Join us for ${trip.title}. Book your adventure today!`,
-      images: coverPhoto ? [coverPhoto.url] : [],
+      description,
+      images: [image],
     },
   };
 }

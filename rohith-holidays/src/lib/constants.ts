@@ -44,11 +44,15 @@ export const PUBLIC_ROUTES = {
   CONTACT: "/contact",
 } as const;
 
+export const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL || "https://rohithholidays.co.in"
+).replace(/\/+$/, "");
+
 export const SEO_DEFAULTS = {
   siteName: "Rohith Holidays",
   title: "Rohith Holidays - Unforgettable Journeys, Crafted for You",
   description: "Discover curated travel experiences with Rohith Holidays. Private tours, custom itineraries, and unforgettable memories await.",
-  ogImage: "/og-default.jpg",
+  ogImage: "/logo.webp",
   twitterHandle: "@rohithholidays",
 } as const;
 

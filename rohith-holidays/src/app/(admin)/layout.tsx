@@ -1,6 +1,19 @@
+import type { Metadata } from "next";
 import "./globals.css";
 import { AdminLayout } from "@/components/layout/AdminLayout";
 import { ToastProvider } from "@/components/ui/Toast";
+
+export const metadata: Metadata = {
+  title: "Admin | Rohith Holidays",
+  robots: {
+    index: false,
+    follow: false,
+    googleBot: {
+      index: false,
+      follow: false,
+    },
+  },
+};
 
 export default function AdminLayoutWrapper({
   children,

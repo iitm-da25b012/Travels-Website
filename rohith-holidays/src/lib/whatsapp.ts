@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/constants";
 import type { WhatsAppTemplateData } from "@/types/booking";
 import type { SettingsKeys } from "@/types/settings";
 import { formatCurrency, formatDateRange } from "@/lib/utils";
@@ -68,6 +69,6 @@ export function prepareBookingWhatsAppData(
     exclusions: trip.exclusions || "—",
     pack_list: trip.pack_list || "—",
     meeting_point: trip.meeting_point || "—",
-    trip_url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://rohithholidays.com"}/trips/${trip.slug}`,
+    trip_url: `${SITE_URL}/trips/${trip.slug}`,
   };
 }

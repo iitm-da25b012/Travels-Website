@@ -5,6 +5,32 @@ import { WhyChooseUs } from "@/components/home/WhyChooseUs";
 import { Testimonials } from "@/components/home/Testimonials";
 import { createClient } from "@/lib/supabase/server";
 import { DEFAULT_SETTINGS, getSettingsObject, type Settings } from "@/types/settings";
+import type { Metadata } from "next";
+import { SITE_NAME, SITE_URL } from "@/lib/seo";
+
+export const metadata: Metadata = {
+  alternates: { canonical: SITE_URL },
+};
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: SITE_NAME,
+      publisher: { "@id": `${SITE_URL}/#travelagency` },
+    },
+    {
+      "@type": "TravelAgency",
+      "@id": `${SITE_URL}/#travelagency`,
+      name: SITE_NAME,
+      url: SITE_URL,
+      logo: `${SITE_URL}/logo.webp`,
+    },
+  ],
+};
 
 export default async function HomePage() {
   const supabase = await createClient();
@@ -17,6 +43,9 @@ export default async function HomePage() {
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{
+        __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+      }} />
       <Hero settings={settings} />
       <FeaturedTrips />
       <Highlights />

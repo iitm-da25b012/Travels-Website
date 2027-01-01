@@ -3,9 +3,11 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { WhatsAppFloat } from "@/components/layout/WhatsAppFloat";
 import { ToastProvider } from "@/components/ui/Toast";
+import type { Metadata } from "next";
+import { SITE_URL } from "@/lib/seo";
 
-export const metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://rohithholidays.com"),
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Rohith Holidays - Unforgettable Journeys, Crafted for You",
     template: "%s | Rohith Holidays",
@@ -19,7 +21,7 @@ export const metadata = {
   openGraph: {
     type: "website",
     locale: "en_IN",
-    url: process.env.NEXT_PUBLIC_SITE_URL || "https://rohithholidays.com",
+    url: SITE_URL,
     siteName: "Rohith Holidays",
     title: "Rohith Holidays - Unforgettable Journeys, Crafted for You",
     description: "Discover curated travel experiences with Rohith Holidays. Private tours, custom itineraries, and unforgettable memories await.",
