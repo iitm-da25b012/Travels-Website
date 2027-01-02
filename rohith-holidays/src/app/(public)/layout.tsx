@@ -8,6 +8,9 @@ import { SITE_URL } from "@/lib/seo";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
+  icons: {
+    icon: [{ url: "/favicon.png", type: "image/png", sizes: "96x96" }],
+  },
   title: {
     default: "Rohith Holidays - Unforgettable Journeys, Crafted for You",
     template: "%s | Rohith Holidays",
